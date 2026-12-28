@@ -1,1 +1,8 @@
-
+{
+  "id": "darkcraft-dynamiccount",
+  "name": "DarkCraftDynamicCount",
+  "version": "1.0.0",
+  "main": "ru.darkcraft.dynamiccount.DynamicCount",
+  "authors": ["DarkCraft"],
+  "dependencies": []
+}
