@@ -39,7 +39,7 @@ public class DynamicCount {
 
             remote.getPlayers().ifPresent(players -> {
                 builder.onlinePlayers(players.getOnline());
-                builder.maximumPlayers(players.getMaximum());
+                builder.maximumPlayers(players.getMax());
             });
 
             event.setPing(builder.build());
