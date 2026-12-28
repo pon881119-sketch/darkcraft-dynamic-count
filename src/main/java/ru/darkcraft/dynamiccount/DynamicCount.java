@@ -11,6 +11,7 @@ import com.velocitypowered.api.proxy.server.ServerPing;
 import org.slf4j.Logger;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Plugin(
@@ -22,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 public class DynamicCount {
 
     private static final String DOMAIN = "darkcraft.mcmem.ru";
+    private static final Set<String> HOSTS = Set.of("darkcraft.mcmem.ru", "77.42.49.75");
     private static final String MAIN_SERVER = "main";
 
     private final ProxyServer proxy;
@@ -50,7 +52,7 @@ public class DynamicCount {
             if (host.endsWith(".")) {
                 host = host.substring(0, host.length() - 1);
             }
-            if (!host.equals(DOMAIN)) {
+            if (!HOSTS.contains(host)) {
                 logger.info("[DBG] хост не совпал с {}, пропускаю", DOMAIN);
                 return;
             }
