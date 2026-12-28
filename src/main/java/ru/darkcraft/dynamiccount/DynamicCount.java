@@ -1,5 +1,6 @@
 package ru.darkcraft.dynamiccount;
 
+import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyPingEvent;
@@ -38,33 +39,42 @@ public class DynamicCount {
         logger.info("DarkCraftDynamicCount загружен: домен {} -> онлайн сервера {}", DOMAIN, MAIN_SERVER);
     }
 
-    @Subscribe
+    @Subscribe(order = PostOrder.LAST)
     public void onProxyPing(ProxyPingEvent event) {
         try {
             String host = event.getConnection().getVirtualHost()
                     .map(addr -> addr.getHostString().toLowerCase())
-                    .orElse("");
+                    .orElse("<нет>");
+            logger.info("[DBG] пинг, хост = '{}'", host);
 
+            if (host.endsWith(".")) {
+                host = host.substring(0, host.length() - 1);
+            }
             if (!host.equals(DOMAIN)) {
+                logger.info("[DBG] хост не совпал с {}, пропускаю", DOMAIN);
                 return;
             }
 
             Optional<RegisteredServer> mainOpt = proxy.getServer(MAIN_SERVER);
             if (mainOpt.isEmpty()) {
+                logger.info("[DBG] сервер '{}' не найден в velocity.toml", MAIN_SERVER);
                 return;
             }
 
-            ServerPing remote = mainOpt.get().ping().get(1, TimeUnit.SECONDS);
-            ServerPing.Builder builder = event.getPing().asBuilder();
+            ServerPing remote = mainOpt.get().ping().get(2, TimeUnit.SECONDS);
+            logger.info("[DBG] ответ main: players = {}", remote.getPlayers());
 
+            ServerPing.Builder builder = event.getPing().asBuilder();
             remote.getPlayers().ifPresent(players -> {
+                logger.info("[DBG] ставлю {} / {}", players.getOnline(), players.getMax());
                 builder.onlinePlayers(players.getOnline());
                 builder.maximumPlayers(players.getMax());
             });
 
             event.setPing(builder.build());
-        } catch (Exception e) {
-            logger.debug("Не удалось получить пинг {}: {}", MAIN_SERVER, e.toString());
+            logger.info("[DBG] пинг изменён");
+        } catch (Throwable e) {
+            logger.info("[DBG] ошибка: {}", e.toString());
         }
     }
 }
